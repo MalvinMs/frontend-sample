@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button, Card, Spinner, Alert } from "flowbite-react";
 import { formService } from "../services/formService";
 import type { Form } from "../types/form";
+import CloudflareAuthDebug from "../components/CloudflareAuthDebug";
 
 export default function FormList() {
   const [forms, setForms] = useState<Form[]>([]);
@@ -62,6 +63,9 @@ export default function FormList() {
           <Button>Create New Form</Button>
         </Link>
       </div>
+
+      {/* Cloudflare Auth Debug - Hanya muncul di development mode */}
+      <CloudflareAuthDebug />
 
       {error && (
         <Alert color="failure" className="mb-4">
