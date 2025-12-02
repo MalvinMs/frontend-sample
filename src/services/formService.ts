@@ -5,7 +5,6 @@ import type {
   FormListResponse,
   ApiResponse,
 } from "../types/form";
-import { getCloudflareAuthToken } from "../utils/cookies";
 
 // Sesuaikan dengan URL backend Laravel Anda
 const API_BASE_URL =
@@ -17,64 +16,7 @@ const api = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  withCredentials: true, // Penting: untuk mengirim cookies cross-origin
 });
-
-// Interceptor untuk menambahkan Cloudflare Authorization cookie ke setiap request
-api.interceptors.request.use(
-  (config) => {
-    // Ambil Cloudflare Authorization token dari cookie
-    const cfAuthToken = getCloudflareAuthToken();
-
-    if (cfAuthToken) {
-      // Method 1: Tambahkan sebagai custom header (jika backend Laravel membaca dari header)
-      config.headers["CF-Access-JWT-Assertion"] = cfAuthToken;
-
-      // Method 2: Tambahkan sebagai Authorization Bearer token (alternatif)
-      // Uncomment jika backend Laravel menggunakan Authorization header
-      // config.headers["Authorization"] = `Bearer ${cfAuthToken}`;
-
-      // Method 3: Cookie akan otomatis terkirim karena withCredentials: true
-    }
-
-    // Log untuk debugging (hapus di production)
-    if (import.meta.env.DEV) {
-      console.log("[API Request]", config.method?.toUpperCase(), config.url);
-      if (cfAuthToken) {
-        console.log("[Cloudflare Auth] Token attached to request");
-      }
-    }
-
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  },
-);
-
-// Interceptor untuk handle response errors
-api.interceptors.response.use(
-  (response) => {
-    // Log response untuk debugging (hapus di production)
-    if (import.meta.env.DEV) {
-      console.log("[API Response]", response.status, response.config.url);
-    }
-    return response;
-  },
-  (error) => {
-    if (error.response?.status === 401) {
-      // Jika unauthorized, mungkin token Cloudflare expired atau invalid
-      console.error("Unauthorized: Cloudflare authentication required");
-
-      // Optional: Redirect ke halaman login atau reload untuk trigger CF auth
-      // window.location.href = "/";
-    } else if (error.response?.status === 403) {
-      console.error("Forbidden: Access denied by Cloudflare");
-    }
-
-    return Promise.reject(error);
-  },
-);
 
 export const formService = {
   // GET api/forms - Get all forms
